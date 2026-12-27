@@ -1,6 +1,6 @@
 package hypernetwork.model;
 
-public class GlobalData {
+public class GlobalData implements Cloneable {
     public int numberOfCells;
     public int totalNumberOfMolecules;
     public int nInputV;
@@ -25,4 +25,13 @@ public class GlobalData {
     public long seed1;
     public long seed2;
     public int nTry;
+
+    /** Field-by-field copy (all fields are primitives). */
+    public GlobalData copy() {
+        try {
+            return (GlobalData) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
+        }
+    }
 }
