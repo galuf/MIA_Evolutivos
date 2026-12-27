@@ -10,6 +10,7 @@ cada programa escribe exactamente los mismos archivos que el original.
 | `hypertrainp`  | `hypernetwork.HyperTrainP`  | El mejor organismo más `npop - 1` mutantes suyos en cada época. |
 | `hypertrainp2` | `hypernetwork.HyperTrainP2` | Algoritmo genético: 20% pasa, 60% muta, 20% se cruza. |
 | `hypertrainp3` | `hypernetwork.HyperTrainP3` | Como el anterior, con selección por ruleta. |
+| `hypertrainp2_4` (Seminario 2) | `hypernetwork.HyperTrainGA` | Algoritmo genético con torneo, cruce por célula y caché (ver abajo). No reproduce al original número por número. |
 | `hypertest`    | `hypernetwork.HyperTest`    | Evalúa el organismo guardado en `<parámetros>-organism.txt`. |
 
 ## Compilar
@@ -51,6 +52,45 @@ Con `javac` se usa `java -cp ../java17/out hypernetwork.Main` en lugar de `java 
 
 Cada entrenador guarda el mejor organismo en `<parametros>-organism.txt`, que es lo que lee `hypertest`.
 Para repetir una corrida exacta, cambia `seeds clock clock` del archivo de parámetros por dos números, por ejemplo `seeds 12345 67890`.
+
+## Algoritmo genético avanzado (`hypertrainga`)
+
+`HyperTrainGA` parte de `Seminario 2 Codigos/Seminario 2/hypertrainp2_4.cc` (elitismo, mutación,
+cruce y mutación adaptativa) y cambia las piezas que hacían gastar más evaluaciones. Es de un solo
+hilo, sin paralelismo.
+
+- **Caché de aptitud:** la simulación es determinista, así que un organismo que ya se evaluó (un
+  élite que pasa igual o un hijo idéntico a otro) no se vuelve a simular.
+- **Selección por torneo** de 3 en vez de ruleta. Como todas las aptitudes están entre 0.5 y 1,
+  la ruleta le da casi la misma probabilidad a todos.
+- **Cruce uniforme por célula:** cada célula del hijo viene entera de uno de los dos padres, así no
+  se separan moléculas que trabajan juntas. Siempre con dos padres distintos.
+- **Mutación después del cruce**, con el mismo operador del original.
+- **Deriva neutral:** si dos organismos empatan, gana el más nuevo, para que la búsqueda siga
+  avanzando en las mesetas.
+- **Inmigrantes:** tras 2000 épocas sin mejorar, el 30% peor se reemplaza por mutaciones fuertes
+  del mejor. La mutación adaptativa de `hypertrainp2_4` se mantiene.
+
+Se corre con los mismos argumentos que `hypertrainp3`, y `hypertest` lee su organismo igual:
+
+```
+java -jar build/libs/hypernetwork.jar hypertrainga param4-2.txt data4parity 10000 res-ga 10
+java -jar build/libs/hypernetwork.jar hypertrainga param4-2.txt data4parity 10000 res-ga 10 1   # muestra cada época
+```
+
+El archivo de resultados tiene el mismo formato y agrega `## Evaluations` (organismos simulados).
+Cada parámetro se puede cambiar con `-D`, por ejemplo
+`java -Dga.tournament=2 -Dga.crossover=0.5 -jar ...`: `elite` (0.10), `crossover` (0.70),
+`tournament` (3), `adapt` (1000), `immigrantEvery` (2000), `immigrants` (0.30) y
+`maxEvaluations` (0, sin límite).
+
+Comparación con `hypertrainp2_4` en C++, población 10:
+
+| Problema | hypertrainp2_4 | hypertrainga |
+|----------|----------------|--------------|
+| Paridad 4 bits, 20 semillas, hasta 5000 épocas | 18 de 20 resueltas, mediana 9895 evaluaciones | 20 de 20, mediana 5763 evaluaciones |
+| Paridad 6 bits, 8 semillas, 30 000 evaluaciones | 0 resueltas, mediana 0.875 | 3 resueltas, mediana 0.875 |
+| Multiplicador 2x2, 8 semillas, 30 000 evaluaciones | 0 resueltas, mediana 0.906 | 0 resueltas, mediana 0.922 |
 
 ## Comprobar que da lo mismo que C++
 

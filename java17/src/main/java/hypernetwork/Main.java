@@ -22,6 +22,7 @@ public final class Main {
             case "hypertrainp" -> HyperTrainP.main(rest);
             case "hypertrainp2" -> HyperTrainP2.main(rest);
             case "hypertrainp3" -> HyperTrainP3.main(rest);
+            case "hypertrainga" -> HyperTrainGA.main(rest);
             case "hypertest" -> HyperTest.main(rest);
             default -> {
                 usage();
@@ -37,6 +38,7 @@ public final class Main {
         System.err.println("  hypertrainp  parameter_file input_file #epochs result_file #population [1|2]");
         System.err.println("  hypertrainp2 parameter_file input_file #epochs result_file #population [1|2]");
         System.err.println("  hypertrainp3 parameter_file input_file #epochs result_file #population [1|2]");
+        System.err.println("  hypertrainga parameter_file input_file #epochs result_file #population [1]");
         System.err.println("  hypertest    parameter_file input_file plotting(1|2)");
     }
 }
