@@ -381,11 +381,11 @@ public final class FileMag04 {
     }
 
     public static void saveOrganismFile(String[] argv, Organism org, GlobalData gd) {
-        String fileName = argv[1] + "-organism.txt";
+        String fileName = argv[0] + "-organism.txt";
         try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(Files.newOutputStream(Path.of(fileName)), StandardCharsets.UTF_8))) {
             writer.write(Integer.toString(gd.actualIter));
             writer.newLine();
-            writer.write(Double.toString(gd.gError));
+            writer.write(hypernetwork.util.CFormat.g(gd.gError));
             writer.newLine();
             for (int i = 1; i <= org.ncells; i++) {
                 for (int j = 1; j <= org.ocells[i].cellNMolec; j++) {
@@ -404,10 +404,12 @@ public final class FileMag04 {
     }
 
     public static int readOrganismFile(String[] argv, Organism org, GlobalData gd) {
-        String fileName = argv[1] + "-organism.txt";
+        String fileName = argv[0] + "-organism.txt";
         TokenReader reader = new TokenReader(fileName);
         int epoch = reader.nextInt("epoch");
-        reader.next("error");
+        double readerror = Double.parseDouble(reader.next("error"));
+        System.out.println("Reading organism data at epoch: " + epoch);
+        System.out.println("Training performance registered at file: " + hypernetwork.util.CFormat.g(readerror));
 
         while (true) {
             String token = reader.next();
@@ -474,8 +476,8 @@ public final class FileMag04 {
     }
 
     public static void readGlobalFile(String[] argv, GlobalData gdata) {
-        String pid = argv[3];
-        String fileName = argv[1] + "-global-r" + pid;
+        String pid = argv[2];
+        String fileName = argv[0] + "-global-r" + pid;
         TokenReader reader = new TokenReader(fileName);
         while (true) {
             String name = reader.next();
@@ -501,9 +503,9 @@ public final class FileMag04 {
     }
 
     public static void checkFiles(String[] argv) {
-        String pid = argv[3];
-        String organism = argv[1] + "-organism-r" + pid;
-        String global = argv[1] + "-global-r" + pid;
+        String pid = argv[2];
+        String organism = argv[0] + "-organism-r" + pid;
+        String global = argv[0] + "-global-r" + pid;
         if (!Files.exists(Path.of(organism))) {
             Errors.error("File do not exists ", organism);
         }
@@ -672,7 +674,7 @@ public final class FileMag04 {
     }
 
     public static int readOrganismFilePop(String[] argv, Organism org, GlobalData gd, int npop) {
-        String fileName = argv[1] + "_tmp/o-" + npop;
+        String fileName = argv[0] + "_tmp/o-" + npop;
         TokenReader reader = new TokenReader(fileName);
         int epoch = reader.nextInt("epoch");
         reader.next("error");
@@ -695,16 +697,16 @@ public final class FileMag04 {
     }
 
     public static void saveOrganismFilePop(String[] argv, Organism org, GlobalData gd, int npop) {
-        String fileName = argv[1] + "_tmp/o-" + npop;
+        String fileName = argv[0] + "_tmp/o-" + npop;
         try {
-            Files.createDirectories(Path.of(argv[1] + "_tmp"));
+            Files.createDirectories(Path.of(argv[0] + "_tmp"));
         } catch (IOException e) {
             Errors.error("Organism file cannot be created! " + e.getMessage());
         }
         try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(Files.newOutputStream(Path.of(fileName)), StandardCharsets.UTF_8))) {
             writer.write(Integer.toString(gd.actualIter));
             writer.newLine();
-            writer.write(Double.toString(gd.gError));
+            writer.write(hypernetwork.util.CFormat.g(gd.gError));
             writer.newLine();
             for (int i = 1; i <= org.ncells; i++) {
                 for (int j = 1; j <= org.ocells[i].cellNMolec; j++) {
@@ -746,8 +748,14 @@ public final class FileMag04 {
             pb.inheritIO();
             Process proc = pb.start();
             int code = proc.waitFor();
-            if (code != 0) Errors.error("Program canceled by Ctrl-Break.");
-        } catch (IOException | InterruptedException e) {
+            // Like the C++ version, stop only when the plot window was closed with
+            // SIGHUP or SIGINT (the JDK reports a signal as 128 + its number).
+            // Any other failure, such as Perl/Tk not being installed, is ignored.
+            if (code == 128 + 1 || code == 128 + 2) Errors.error("Program canceled by Ctrl-Break.");
+        } catch (IOException e) {
+            // system() in C++ also just returns when the script cannot be started
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             Errors.error("Program canceled by Ctrl-Break.");
         }
     }

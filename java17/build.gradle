@@ -1,9 +1,12 @@
 plugins {
     id 'java'
+    id 'application'
 }
 
-sourceCompatibility = 17
-targetCompatibility = 17
+// Builds Java 17 bytecode with any JDK 17 or newer.
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
 
 repositories {
     mavenCentral()
@@ -11,7 +14,21 @@ repositories {
 
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+application {
+    // java -jar build/libs/hypernetwork.jar <program> <arguments>
+    mainClass = 'hypernetwork.Main'
+}
+
+jar {
+    archiveFileName = 'hypernetwork.jar'
+    manifest {
+        attributes 'Main-Class': 'hypernetwork.Main'
+    }
 }
 
 test {
+    useJUnitPlatform()
 }
