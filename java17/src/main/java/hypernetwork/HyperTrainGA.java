@@ -191,7 +191,8 @@ public class HyperTrainGA {
         Genome bestG = null;
 
         try (BufferedWriter fileResults = Files.newBufferedWriter(Path.of(args[3]), StandardCharsets.UTF_8)) {
-            if (gd.lookat == 1) System.out.println("#Epoch\tbest\tmean\tevaluations\tmutation_rate");
+            if (gd.lookat == 1)
+                System.out.println("#Epoch \t [Population performance, best first] \t -> [best] \t evaluations \t mutation_rate");
             int i;
             boolean done = false;
             for (i = 1; i <= gd.nIter && !done; i++) {
@@ -217,10 +218,13 @@ public class HyperTrainGA {
                     ii = 0;
                 }
                 if (gd.lookat == 1) {
-                    double mean = 0;
-                    for (Genome x : pop) mean += x.fitness;
-                    System.out.println(i + "\t" + CFormat.g(best) + "\t" + CFormat.g(mean / npop) + "\t" + evaluations
-                            + "\t" + CFormat.g(gd.mutationRateMolCell));
+                    // Like hypertrainp2: the performance of every organism (here sorted, best first),
+                    // then the best one, the simulations done so far and the mutation rate.
+                    StringBuilder line = new StringBuilder().append(i).append('\t');
+                    for (Genome x : pop) line.append(String.format("%2s", CFormat.g(x.fitness, 2))).append('\t');
+                    line.append("->").append(CFormat.g(best, 2)).append('\t').append(evaluations)
+                            .append('\t').append(CFormat.g(gd.mutationRateMolCell));
+                    System.out.println(line);
                 }
                 if ((1.0 - best) < gd.minimalGlobalError) {
                     System.err.println("\t -- OK! ");
