@@ -1,0 +1,10 @@
+The Hypernetwork Architecture
+
+To compile the programs:
+
+> make
+
+To install the programs in $home/bin
+
+> make install
+

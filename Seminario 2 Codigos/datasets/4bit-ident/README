@@ -1,0 +1,16 @@
+
+
+1. To test the performance of the network at different epochs:
+
+> test.sh
+
+
+2. If you want to see the plots:
+
+> testfig.sh
+
+
+3. If you want to train the hypernetwork run:
+
+> train.sh
+

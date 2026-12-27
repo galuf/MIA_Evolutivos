@@ -1,0 +1,20 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
+<html>
+ <head>
+  <title>Index of /hypernet/parity/10bit</title>
+ </head>
+ <body>
+<h1>Index of /hypernet/parity/10bit</h1>
+<table><tr><th><img src="/icons/blank.png" alt="[ICO]"></th><th><a href="?C=N;O=A">Name</a></th><th><a href="?C=M;O=A">Last modified</a></th><th><a href="?C=S;O=A">Size</a></th><th><a href="?C=D;O=A">Description</a></th></tr><tr><th colspan="5"><hr></th></tr>
+<tr><td valign="top"><img src="/icons/back.png" alt="[DIR]"></td><td><a href="/hypernet/parity/">Parent Directory</a></td><td>&nbsp;</td><td align="right">  - </td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/unknown.png" alt="[   ]"></td><td><a href="res-1">res-1</a></td><td align="right">01-Nov-2004 12:31  </td><td align="right">4.4M</td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/unknown.png" alt="[   ]"></td><td><a href="data10parity">data10parity</a></td><td align="right">01-Nov-2004 12:31  </td><td align="right"> 19K</td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/text.png" alt="[TXT]"></td><td><a href="param10-1.txt-organism.txt">param10-1.txt-organism.txt</a></td><td align="right">01-Nov-2004 12:31  </td><td align="right"> 14K</td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/unknown.png" alt="[   ]"></td><td><a href="res-p1">res-p1</a></td><td align="right">01-Nov-2004 12:31  </td><td align="right"> 14K</td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/text.png" alt="[TXT]"></td><td><a href="param10-1.txt">param10-1.txt</a></td><td align="right">01-Nov-2004 12:31  </td><td align="right">2.2K</td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/script.png" alt="[   ]"></td><td><a href="train.sh">train.sh</a></td><td align="right">01-Nov-2004 12:31  </td><td align="right"> 55 </td><td>&nbsp;</td></tr>
+<tr><td valign="top"><img src="/icons/script.png" alt="[   ]"></td><td><a href="test.sh">test.sh</a></td><td align="right">01-Nov-2004 12:31  </td><td align="right"> 39 </td><td>&nbsp;</td></tr>
+<tr><th colspan="5"><hr></th></tr>
+</table>
+<address>Apache/2.2.14 (Mandriva Linux/PREFORK-1.5mdv2010.0) Server at malthus.micro.med.umich.edu Port 80</address>
+</body></html>

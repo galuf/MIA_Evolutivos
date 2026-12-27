@@ -1,0 +1,290 @@
+create_organism           28
+threshold_activation      60
+threshold_inhibition      70
+mutation_rate_mol_cell    1
+mutation_rate_atom_mol    50
+molecular_shape_size      14
+
+create_cell       1  20 rect 5 4  input 0
+n_receptors_cell  1   4
+n_effectors_cell  1   4
+n_internal_cell   1  12 
+p_inhibitors_cell 1  20
+
+create_cell       2  20 rect 5 4 input  0
+n_receptors_cell  2   4
+n_effectors_cell  2   4
+n_internal_cell   2  12    
+p_inhibitors_cell 2  20
+
+
+create_cell       3  20 rect 5 4  input 0
+n_receptors_cell  3  4
+n_effectors_cell  3  4
+n_internal_cell   3  12 
+p_inhibitors_cell 3  20
+
+create_cell       4  20 rect 5 4 input  0
+n_receptors_cell  4   4
+n_effectors_cell  4   4
+n_internal_cell   4  12    
+p_inhibitors_cell 4  20
+
+create_cell       5  20 rect 5 4 input 0 
+n_receptors_cell  5   4
+n_effectors_cell  5   4
+n_internal_cell   5  12    
+p_inhibitors_cell 5  20
+
+create_cell       6  20 rect 5 4 input 0
+n_receptors_cell  6  4
+n_effectors_cell  6  4
+n_internal_cell   6  12    
+p_inhibitors_cell 6  20
+
+create_cell       7  20 rect 5 4 input  0
+n_receptors_cell  7  4
+n_effectors_cell  7  4
+n_internal_cell   7  12    
+p_inhibitors_cell 7  20
+
+create_cell        8  20 rect 5 4 input 0
+n_receptors_cell   8   4
+n_effectors_cell   8   4
+n_internal_cell    8  12
+p_inhibitors_cell  8   20
+
+create_cell          9  20 rect 5 4 input 0
+create_cell         10  20 rect 5 4 input 0
+create_cell         11  20 rect 5 4 input 0
+create_cell         12  20 rect 5 4 input 0
+create_cell         13  20 rect 5 4 input 0
+create_cell         14  20 rect 5 4 input 0
+create_cell         15  20 rect 5 4 input 0
+create_cell         16  20 rect 5 4 internal1 0
+create_cell         17  20 rect 5 4 internal1 0
+create_cell         18  20 rect 5 4 internal1 0
+create_cell         19  20 rect 5 4 internal1 0
+create_cell         20  20 rect 5 4 internal1 0
+create_cell         21  20 rect 5 4 internal1 0
+create_cell         22  20 rect 5 4 internal1 0
+create_cell         23  20 rect 5 4 internal1 0
+create_cell         24  20 rect 5 4 internal2 0
+create_cell         25  20 rect 5 4 internal2 0
+create_cell         26  20 rect 5 4 internal2 0
+create_cell         27  20 rect 5 4 internal2 0
+
+copy_structure_cell 8  9
+copy_structure_cell 8  10
+copy_structure_cell 8  11
+copy_structure_cell 8  12
+copy_structure_cell 8  13
+copy_structure_cell 8  14
+copy_structure_cell 8  15
+copy_structure_cell 8  16
+copy_structure_cell 8  17
+copy_structure_cell 8  18
+copy_structure_cell 8  19
+copy_structure_cell 8  20
+copy_structure_cell 8  21
+copy_structure_cell 8  22
+copy_structure_cell 8  23
+copy_structure_cell 8  24
+copy_structure_cell 8  25
+copy_structure_cell 8  26
+copy_structure_cell 8  27
+
+
+create_cell        28  20 rect 5 4 output 2
+n_receptors_cell   28   4
+n_effectors_cell   28   4
+n_internal_cell    28  12 
+p_inhibitors_cell  28  20 
+ 
+cell_cell 1  16
+cell_cell 1  17
+cell_cell 1  18
+cell_cell 1  19
+cell_cell 1  20
+cell_cell 1  21
+cell_cell 1  22
+cell_cell 1  23  
+
+cell_cell 2  16
+cell_cell 2  17
+cell_cell 2  18
+cell_cell 2  19
+cell_cell 2  20
+cell_cell 2  21
+cell_cell 2  22
+cell_cell 2  23
+
+cell_cell 3  16
+cell_cell 3  17
+cell_cell 3  18
+cell_cell 3  19
+cell_cell 3  20
+cell_cell 3  21
+cell_cell 3  22
+cell_cell 3  23
+
+cell_cell 4  16
+cell_cell 4  17
+cell_cell 4  18
+cell_cell 4  19
+cell_cell 4  20
+cell_cell 4  21
+cell_cell 4  22
+cell_cell 4  23
+
+cell_cell 5  16
+cell_cell 5  17
+cell_cell 5  18
+cell_cell 5  19
+cell_cell 5  20
+cell_cell 5  21
+cell_cell 5  22
+cell_cell 5  23
+
+cell_cell 6  16
+cell_cell 6  17
+cell_cell 6  18
+cell_cell 6  19
+cell_cell 6  20
+cell_cell 6  21
+cell_cell 6  22
+cell_cell 6  23
+
+cell_cell 7  16
+cell_cell 7  17
+cell_cell 7  18
+cell_cell 7  19
+cell_cell 7  20
+cell_cell 7  21
+cell_cell 7  22
+cell_cell 7  23
+
+cell_cell 8  16
+cell_cell 8  17
+cell_cell 8  18
+cell_cell 8  19
+cell_cell 8  20
+cell_cell 8  21
+cell_cell 8  22
+cell_cell 8  23
+
+cell_cell 9  16
+cell_cell 9  17
+cell_cell 9  18
+cell_cell 9  19
+cell_cell 9  20
+cell_cell 9  21
+cell_cell 9  22
+cell_cell 9  23  
+
+cell_cell 10  16
+cell_cell 10  17
+cell_cell 10  18
+cell_cell 10  19
+cell_cell 10  20
+cell_cell 10  21
+cell_cell 10  22
+cell_cell 10  23
+
+cell_cell 11  16
+cell_cell 11  17
+cell_cell 11  18
+cell_cell 11  19
+cell_cell 11  20
+cell_cell 11  21
+cell_cell 11  22
+cell_cell 11  23
+
+cell_cell 12  16
+cell_cell 12  17
+cell_cell 12  18
+cell_cell 12  19
+cell_cell 12  20
+cell_cell 12  21
+cell_cell 12  22
+cell_cell 12  23
+
+cell_cell 13  16
+cell_cell 13  17
+cell_cell 13  18
+cell_cell 13  19
+cell_cell 13  20
+cell_cell 13  21
+cell_cell 13  22
+cell_cell 13  23
+
+cell_cell 14  16
+cell_cell 14  17
+cell_cell 14  18
+cell_cell 14  19
+cell_cell 14  20
+cell_cell 14  21
+cell_cell 14  22
+cell_cell 14  23
+
+cell_cell 15  16
+cell_cell 15  17
+cell_cell 15  18
+cell_cell 15  19
+cell_cell 15  20
+cell_cell 15  21
+cell_cell 15  22
+cell_cell 15  23
+
+cell_cell 16  24
+cell_cell 16  25
+cell_cell 16  26
+cell_cell 16  27
+
+cell_cell 17  24
+cell_cell 17  25
+cell_cell 17  26
+cell_cell 17  27
+
+cell_cell 18  24
+cell_cell 18  25
+cell_cell 18  26
+cell_cell 18  27
+
+cell_cell 19  24
+cell_cell 19  25
+cell_cell 19  26
+cell_cell 19  27
+
+cell_cell 20  24
+cell_cell 20  25
+cell_cell 20  26
+cell_cell 20  27
+
+cell_cell 21  24
+cell_cell 21  25
+cell_cell 21  26
+cell_cell 21  27
+
+cell_cell 22  24
+cell_cell 22  25
+cell_cell 22  26
+cell_cell 22  27
+
+cell_cell 23  24
+cell_cell 23  25
+cell_cell 23  26
+cell_cell 23  27
+
+cell_cell 24  28
+cell_cell 25  28
+cell_cell 26  28
+cell_cell 27  28
+
+fraction_input_vector  2
+
+minimal_global_error   0.001
+
+seeds 997777521 23419
+
+end.

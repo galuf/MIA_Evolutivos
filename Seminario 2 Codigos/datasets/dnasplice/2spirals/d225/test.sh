@@ -1,0 +1,1 @@
+hypertest spiralparam3 inputspiral12 1
