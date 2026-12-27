@@ -124,7 +124,7 @@ mutación. Medido en una máquina de 4 núcleos (semilla 201, mejor de 2 corrida
 Por partes, en la corrida secuencial de 6 bits con población 10: evaluación 3949 ms, mutación 50 ms,
 cruce 8 ms y selección 2 ms. Por eso lo que se paraleliza es la evaluación. En esa máquina, cuatro
 corridas secuenciales independientes al mismo tiempo rinden solo 2.6 veces más que una, y la
-evaluación en paralelo llega a 2.1 a 2.3 veces con 4 hilos, cerca de ese techo.
+evaluación en paralelo llega a entre 1.9 y 2.3 veces con 4 hilos, cerca de ese techo.
 
 ## Comprobar que da lo mismo que C++
 
