@@ -1,0 +1,29 @@
+		Hypernetwork testing function
+
+Reading organism data at epoch: 300
+Training performance registered at file: 0.5
+Training performance evaluated: 0.5
+Vector	     Input	Desired	Output 	Error
+No.   	    Vector	Vector 	Vector 	     
+------	    ------	-------	-------	--------
+1	      0000	0	1	1
+2	      1000	1	1	0
+3	      0100	1	1	0
+4	      1100	0	1	1
+5	      0010	1	1	0
+6	      1010	0	1	1
+7	      0110	0	1	1
+8	      1110	1	1	0
+9	      0001	1	1	0
+10	      1001	0	1	1
+11	      0101	0	1	1
+12	      1101	1	1	0
+13	      0011	0	1	1
+14	      1011	1	1	0
+15	      0111	1	1	0
+16	      1111	0	1	1
+------	    ------	-------	-------	--------
+Accuracy (#correct entries / #total entries): 0.5
+
+Author: Jose L. Segovia-Juarez, (c) 2001/4.
+

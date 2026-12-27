@@ -810,6 +810,11 @@ public final class SimFunc04 {
         for (int i = 0; i < len; i++) dest[i] = src.charAt(i);
     }
 
+    /** Text of a vector, up to its first NUL or {@code len} characters. */
+    public static String asString(AS as, int len) {
+        return toString(as, len);
+    }
+
     private static String toString(AS as, int len) {
         if (as == null || as.data == null) return "";
         StringBuilder sb = new StringBuilder(len);

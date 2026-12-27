@@ -7,6 +7,7 @@ import hypernetwork.model.GlobalData;
 import hypernetwork.model.MolTmp;
 import hypernetwork.model.Organism;
 import hypernetwork.sim.SimFunc04;
+import hypernetwork.util.CFormat;
 import hypernetwork.util.Errors;
 
 import java.io.BufferedInputStream;
@@ -17,7 +18,6 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 
 public class HyperTrainP {
     public static void main(String[] args) {
@@ -27,7 +27,7 @@ public class HyperTrainP {
     public void run(String[] args) {
         long initime = System.currentTimeMillis() / 1000L;
         long fintime;
-        String mytime1 = LocalDateTime.now().toString();
+        String mytime1 = CFormat.asctime();
         String mytime2;
 
         final int maxcolsaveres = 10;
@@ -99,7 +99,7 @@ public class HyperTrainP {
             int pointobest = 0;
             int nmolp, totalncells, totalnmol, ncell, ncurrmol;
             if (gd.lookat == 1)
-                System.out.println("#Epoch \t [Population performance] \t -> [best performer]");
+                System.out.println("#Epoch \t [Population performance] \t -> [best performer] ");
 
             while ((i <= gd.nIter) && (terminaC == 0)) {
                 gd.actualIter = i;
@@ -157,7 +157,7 @@ public class HyperTrainP {
                     SimFunc04.setMoleculesInitial(orgBest, aOrg);
                     SimFunc04.setCountersInitial(orgBest);
                     epop[p] = SimFunc04.epochPop(orgBest, gd, inputV, outputV, desiredV, rnd, aOrg, Constants.TRAIN);
-                    if (gd.lookat == 1) System.out.print(String.format("%2.2f\t", epop[p]));
+                    if (gd.lookat == 1) System.out.print(String.format("%2s\t", CFormat.g(epop[p], 2)));
                 }
 
                 currentbest = 0.0;
@@ -168,7 +168,7 @@ public class HyperTrainP {
                     }
                 }
 
-                if (gd.lookat == 1) System.out.println("->" + pointobest + "\t" + epop[pointobest]);
+                if (gd.lookat == 1) System.out.println("->" + pointobest + "\t" + CFormat.g(epop[pointobest], 2));
                 gd.gErrorStep = epop[pointobest];
                 ncurrmol = pointobest * gd.totalNumberOfMolecules;
                 for (ncell = 1; ncell <= totalncells; ncell++) {
@@ -190,7 +190,7 @@ public class HyperTrainP {
                 ii++;
                 if (ii >= lengthResultArray) {
                     for (ll = 0; ll < ii; ll++) {
-                        fileResults.write(saveres[ll][0] + "\t" + saveres[ll][1]);
+                        fileResults.write(CFormat.g(saveres[ll][0]) + "\t" + CFormat.g(saveres[ll][1]));
                         fileResults.newLine();
                     }
                     ii = 0;
@@ -203,12 +203,12 @@ public class HyperTrainP {
 
             FileMag04.saveOrganismFile(args, orgBest, gd);
             for (ll = 0; ll < ii; ll++) {
-                fileResults.write(saveres[ll][0] + "\t" + saveres[ll][1]);
+                fileResults.write(CFormat.g(saveres[ll][0]) + "\t" + CFormat.g(saveres[ll][1]));
                 fileResults.newLine();
             }
 
             fintime = System.currentTimeMillis() / 1000L;
-            mytime2 = LocalDateTime.now().toString();
+            mytime2 = CFormat.asctime();
             int ntime = (int) (fintime - initime);
             int nhour = ntime / 3600;
             ntime = ntime % 3600;
