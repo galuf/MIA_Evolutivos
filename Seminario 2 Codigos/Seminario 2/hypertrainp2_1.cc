@@ -1,5 +1,8 @@
 /* 
-	Organismos diferentes - 20% pasan 60% mutan 20% cruce
+	Organismos diferentes - 20% pasan, 60% mutan de los que pasan, 20% mutan de los
+	ultimos del ranking anterior. No hay cruce: el bloque "cruce" de abajo solo muta.
+	(Revision 2026-12: con un cruce de un punto en ese 20% acerto solo 8 de 20
+	semillas en paridad de 4 bits, contra 20 de 20 asi; por eso se deja sin cruce.)
 
    This is an implementation of the hypernetwork architecture
    learning algorithm
@@ -219,6 +222,7 @@ int main(int argc, char* argv[]){
 
     //cout<<molist[ncurrmol].r_inhibition<<endl;
     // for each organismn
+    // "cruce" aqui es mutacion de los ultimos del ranking anterior (ver nota arriba)
     for (p=npop-cruce; p < npop; p++){
 			just_copy_organism(org_best,orgs[p]);
       do{

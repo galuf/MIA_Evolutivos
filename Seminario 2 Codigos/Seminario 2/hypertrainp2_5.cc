@@ -41,8 +41,8 @@ bool cmp(pair<double,int> a,pair<double,int> b){
 
 int main(int argc, char* argv[]){  
 
-  int num_hilos = 10;
-  omp_set_num_threads(num_hilos);
+  // Numero de hilos: el de OMP_NUM_THREADS o, si no se define, los nucleos disponibles.
+  int num_hilos = omp_get_max_threads();
 
   time_t initime, fintime; 
   struct tm * timeinfo1;
@@ -151,6 +151,10 @@ int main(int argc, char* argv[]){
   for(int i=0;i<num_hilos;i++){
     create_copy_organism(org_aux[i], org);
   }
+  // Cada hilo necesita su propio arreglo auxiliar y su propio vector de salidas,
+  // porque fill_relation_array y epoch_pop los escriben.
+  vector< vector<array_aux> > a_aux(num_hilos, vector<array_aux>(gd.total_number_of_molecules+1));
+  vector< vector<a_s> > out_aux(num_hilos, vector<a_s>(gd.n_input_v+1));
 
   gd.g_error_step = gd.g_error;
   
@@ -273,43 +277,33 @@ int main(int argc, char* argv[]){
 		// for each organismn
     if (gd.lookat == 1) 
 			cout << setprecision(2) << i << "\t";
-    int bloque = npop/num_hilos;
-
-    #pragma omp parallel
-    {
-      //#pragma omp critical
-      //{ 
-        int hilo_id = omp_get_thread_num();
-        cout<<"Hilo : "<<hilo_id<<endl;
-        int inicio = hilo_id*bloque;
-        int fin = hilo_id*bloque+bloque;
-
-        for (p=inicio; p<fin; p++){
-          //read_organism_file_pop(argv, org_best, gd,p);
-          ncurrmol =  p*gd.total_number_of_molecules;
-          for (ncell = 1; ncell <= totalncells; ncell++){
-            totalnmol = org_aux[hilo_id].ocells[ncell].cell_n_molec;
-            for(nmolp=1; nmolp <= totalnmol; nmolp++){
-              //cout<<molist[ncurrmol].mol_shape;
-              //cout<<org_aux[hilo_id].ocells[ncell].mols[nmolp].mol_shape;
-              org_aux[hilo_id].ocells[ncell].mols[nmolp].mol_shape = 	molist[ncurrmol].mol_shape;
-              org_aux[hilo_id].ocells[ncell].mols[nmolp].r_activation = molist[ncurrmol].r_activation;
-              org_aux[hilo_id].ocells[ncell].mols[nmolp].r_inhibition = molist[ncurrmol].r_inhibition;
-              //cout<< ncurrmol <<endl;
-              ncurrmol ++;
-            }
-          }
-          //just_copy_organism(org_best,orgs[p]);
-          //fill_relation_array(org_aux[hilo_id], gd, a_org);  
-          //set_molecules_initial(org_aux[hilo_id], a_org); 	  
-          //set_counters_initial(org_aux[hilo_id]); 
-          //epop[p]  = epoch_pop(org_aux[hilo_id], gd, input_v, output_v, desired_v, rnd, a_org, TRAIN);
-          //if (gd.lookat == 1)
-          //  cout << setw(2) << epop[p] << "\t";
+    // Evaluacion en paralelo. Antes las variables del bucle (p, ncurrmol, ncell,
+    // nmolp) eran compartidas entre hilos, lo que causaba el fallo de segmentacion,
+    // y la evaluacion estaba comentada, asi que epop nunca se calculaba.
+    // Ahora cada iteracion usa variables propias, un organismo por hilo y una
+    // copia de gd, porque epoch_pop modifica gd (c_time, vector actual).
+    #pragma omp parallel for schedule(static)
+    for (int q = 0; q < npop; q++){
+      int hilo_id = omp_get_thread_num();
+      organism &oa = org_aux[hilo_id];
+      int cm = q*gd.total_number_of_molecules;
+      for (int nc = 1; nc <= totalncells; nc++){
+        int tm = oa.ocells[nc].cell_n_molec;
+        for (int nm = 1; nm <= tm; nm++){
+          oa.ocells[nc].mols[nm].mol_shape    = molist[cm].mol_shape;
+          oa.ocells[nc].mols[nm].r_activation = molist[cm].r_activation;
+          oa.ocells[nc].mols[nm].r_inhibition = molist[cm].r_inhibition;
+          cm++;
         }
-      //}
+      }
+      global_data gdl = gd;
+      fill_relation_array(oa, gdl, a_aux[hilo_id].data());
+      set_molecules_initial(oa, a_aux[hilo_id].data());
+      set_counters_initial(oa);
+      epop[q] = epoch_pop(oa, gdl, input_v, out_aux[hilo_id].data(), desired_v, rnd, a_aux[hilo_id].data(), TRAIN);
     }
-    #pragma omp barrier 
+    if (gd.lookat == 1)
+      for (p = 0; p < npop; p++) cout << setw(2) << epop[p] << "\t";
     // find the best and this is the best one
     
 		counterbest = 0;

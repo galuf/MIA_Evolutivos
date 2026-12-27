@@ -1,5 +1,8 @@
 /* 
   Programacion Genetica
+  (Revision 2026-12: en terminos de algoritmos evolutivos es una estrategia (mu+mu):
+  cada uno de los npop padres tiene un hijo mutado, se evaluan los 2*npop y pasan
+  los npop mejores. No usa cruce.)
 
    This is an implementation of the hypernetwork architecture
    learning algorithm
@@ -58,7 +61,9 @@ int main(int argc, char* argv[]){
   int i,ii,ll, cc;   
   int npop = 50;
   int MAXPOP = 1000;
-  double epop[MAXPOP]; // error of population
+  // Se evaluan 2*npop organismos por epoca (padres + hijos mutados),
+  // asi que el arreglo necesita el doble; antes se desbordaba con npop > 500.
+  double epop[2*MAXPOP]; // error of population
   char nametmp[1024];	
   global_data gd;  
 
@@ -100,7 +105,6 @@ int main(int argc, char* argv[]){
   //  system("rm -rf tmp/*");
 
   organism orgs[npop];
-  organism orgs_mut[npop];
 
   gd.lookat = 0;
   if (argc == 7) 
@@ -129,7 +133,6 @@ int main(int argc, char* argv[]){
   
   for(int i=0;i<npop;i++){
     create_copy_organism(orgs[i], org);
-    create_copy_organism(orgs_mut[i], org);
   }
 
   gd.g_error_step = gd.g_error;
