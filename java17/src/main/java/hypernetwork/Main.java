@@ -25,6 +25,7 @@ public final class Main {
             case "hypertrainp3" -> HyperTrainP3.main(rest);
             case "hypertrainga" -> HyperTrainGA.main(rest);
             case "hypertraingap" -> HyperTrainGAParallel.main(rest);
+            case "hypertraingai" -> HyperTrainGAIslands.main(rest);
             case "hypertest" -> HyperTest.main(rest);
             default -> {
                 usage();
@@ -43,6 +44,7 @@ public final class Main {
         System.err.println("  hypertrainp3 parameter_file input_file #epochs result_file #population [1|2]");
         System.err.println("  hypertrainga parameter_file input_file #epochs result_file #population [1]");
         System.err.println("  hypertraingap parameter_file input_file #epochs result_file #population [1]   (parallel)");
+        System.err.println("  hypertraingai parameter_file input_file #epochs result_file #population #islands #migration_interval [1]");
         System.err.println("  hypertest    parameter_file input_file plotting(1|2)");
     }
 }
