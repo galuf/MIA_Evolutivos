@@ -11,6 +11,7 @@ cada programa escribe exactamente los mismos archivos que el original.
 | `hypertrainp2` | `hypernetwork.HyperTrainP2` | Algoritmo genético: 20% pasa, 60% muta, 20% se cruza. |
 | `hypertrainp3` | `hypernetwork.HyperTrainP3` | Como el anterior, con selección por ruleta. |
 | `hypertrainp2_4` (Seminario 2) | `hypernetwork.HyperTrainGA` | Algoritmo genético con torneo, cruce por célula y caché (ver abajo). No reproduce al original número por número. |
+| (paralelo)     | `hypernetwork.HyperTrainGAParallel` | El mismo algoritmo que `HyperTrainGA`, evaluando en varios hilos (ver abajo). |
 | `hypertest`    | `hypernetwork.HyperTest`    | Evalúa el organismo guardado en `<parámetros>-organism.txt`. |
 
 ## Compilar
@@ -91,6 +92,39 @@ Comparación con `hypertrainp2_4` en C++, población 10:
 | Paridad 4 bits, 20 semillas, hasta 5000 épocas | 18 de 20 resueltas, mediana 9895 evaluaciones | 20 de 20, mediana 5763 evaluaciones |
 | Paridad 6 bits, 8 semillas, 30 000 evaluaciones | 0 resueltas, mediana 0.875 | 3 resueltas, mediana 0.875 |
 | Multiplicador 2x2, 8 semillas, 30 000 evaluaciones | 0 resueltas, mediana 0.906 | 0 resueltas, mediana 0.922 |
+
+## Versión paralela (`hypertraingap`)
+
+`HyperTrainGAParallel` es el mismo algoritmo que `hypertrainga`, pero evalúa los organismos de
+cada generación en varios hilos con un `ForkJoinPool` (un hilo por núcleo). Cada hilo tiene su propia
+copia del organismo, del arreglo auxiliar, de las salidas y de los datos globales, así que no
+comparten nada mientras simulan. La caché se consulta antes y se llena después, en el hilo
+principal, y los organismos repetidos de una generación se simulan una sola vez.
+
+Con las mismas semillas da **exactamente la misma corrida** que `hypertrainga`, con cualquier número
+de hilos. La selección, el cruce y la mutación se quedan en el hilo principal porque usan menos del
+2% del tiempo; con `-Dga.parallelBreeding=true` también van en paralelo, con un generador aleatorio
+por hijo, pero entonces la corrida ya no es la de `hypertrainga`.
+
+```
+java -jar build/libs/hypernetwork.jar hypertraingap param4-2.txt data4parity 10000 res-gap 10
+java -Dga.threads=2 -jar build/libs/hypernetwork.jar hypertraingap ...   # número de hilos
+```
+
+El archivo de resultados agrega `## Time (ms)` con el tiempo de evaluación, selección, cruce y
+mutación. Medido en una máquina de 4 núcleos (semilla 201, mejor de 2 corridas):
+
+| Caso | Secuencial | 2 hilos | 4 hilos | 4 hilos + cruce y mutación en paralelo |
+|------|-----------:|--------:|--------:|---------------------------------------:|
+| Paridad 6 bits, población 10, 400 épocas | 4.2 s | 2.8 s | 2.2 s | 2.0 s |
+| Paridad 6 bits, población 40, 100 épocas | 4.0 s | 2.7 s | 1.9 s | 1.9 s |
+| SubDataSet1, población 10, 15 épocas | 2.8 s | 1.9 s | 1.5 s | 1.4 s |
+| SubDataSet1, población 40, 4 épocas | 2.5 s | 1.6 s | 1.3 s | 1.2 s |
+
+Por partes, en la corrida secuencial de 6 bits con población 10: evaluación 3949 ms, mutación 50 ms,
+cruce 8 ms y selección 2 ms. Por eso lo que se paraleliza es la evaluación. En esa máquina, cuatro
+corridas secuenciales independientes al mismo tiempo rinden solo 2.6 veces más que una, y la
+evaluación en paralelo llega a entre 1.9 y 2.3 veces con 4 hilos, cerca de ese techo.
 
 ## Comprobar que da lo mismo que C++
 

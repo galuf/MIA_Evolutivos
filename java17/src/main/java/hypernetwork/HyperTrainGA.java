@@ -60,7 +60,7 @@ public class HyperTrainGA {
     static final long MAX_EVALUATIONS = (long) dbl("maxEvaluations", 0); // 0 = no limit
     static final int CACHE_SIZE = 50_000;
 
-    private static double dbl(String name, double def) {
+    static double dbl(String name, double def) {
         String v = System.getProperty("ga." + name);
         return v == null ? def : Double.parseDouble(v);
     }
@@ -103,14 +103,16 @@ public class HyperTrainGA {
         }
     }
 
-    private Organism scratch;
-    private int[] cellStart;
-    private GlobalData gd;
-    private CRan32 rnd;
-    private AS[] inputV, desiredV, outputV;
-    private ArrayAux[] aOrg;
-    private long evaluations;
-    private final Map<String, Double> cache = new LinkedHashMap<>(1024, 0.75f, true) {
+    Organism scratch;
+    int[] cellStart;
+    GlobalData gd;
+    CRan32 rnd;
+    AS[] inputV, desiredV, outputV;
+    ArrayAux[] aOrg;
+    long evaluations;
+    // Time spent in each part of the algorithm (nanoseconds), written at the end of the results file.
+    long tSelection, tCrossover, tMutation, tEvaluation;
+    final Map<String, Double> cache = new LinkedHashMap<>(1024, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Double> e) {
             return size() > CACHE_SIZE;
@@ -165,6 +167,7 @@ public class HyperTrainGA {
             m += org.ocells[c].cellNMolec;
         }
         cellStart[org.ncells + 1] = m;
+        setup();
 
         int elites = Math.max(1, (int) Math.round(npop * ELITE_SHARE));
         int immigrants = Math.max(1, (int) Math.round(npop * IMMIGRANT_SHARE));
@@ -177,11 +180,11 @@ public class HyperTrainGA {
         gd.mutationRateMolCell = 100;
         Genome g = base;
         for (int p = 1; p < npop; p++) {
-            g = mutate(g);
+            g = mutate(g, rnd, scratch);
             pop.add(g);
         }
         gd.mutationRateMolCell = mutacion;
-        for (Genome x : pop) evaluate(x);
+        evaluateAll(pop);
 
         final short lengthResultArray = 100;
         double[][] saveres = new double[lengthResultArray][2];
@@ -236,33 +239,19 @@ public class HyperTrainGA {
                 // Next generation
                 List<Genome> next = new ArrayList<>(npop);
                 for (int e = 0; e < elites; e++) next.add(pop.get(e));
-                while (next.size() < npop) {
-                    Genome a = tournament(pop);
-                    Genome child;
-                    if (rnd.next(1, 1000) <= CROSSOVER_RATE * 1000) {
-                        Genome b = tournament(pop);
-                        for (int t = 0; t < 5 && b.key().equals(a.key()); t++) b = tournament(pop);
-                        child = crossover(a, b);
-                    } else {
-                        child = a.copy();
-                        child.key = null;
-                    }
-                    child = mutate(child);
-                    child.born = i;
-                    next.add(child);
-                }
+                next.addAll(breed(pop, npop - elites, i));
                 if (estancamiento % IMMIGRANT_EVERY == 0) {
                     // Random immigrants: replace the worst ones with heavy mutations of the best
                     float keep = gd.mutationRateMolCell;
                     gd.mutationRateMolCell = 100;
                     for (int k = 0; k < immigrants; k++) {
-                        Genome im = mutate(bestG);
+                        Genome im = mutate(bestG, rnd, scratch);
                         im.born = i;
                         next.set(npop - 1 - k, im);
                     }
                     gd.mutationRateMolCell = keep;
                 }
-                for (Genome x : next) evaluate(x);
+                evaluateAll(next);
                 pop = next;
             }
             if (bestG != null) {
@@ -277,38 +266,112 @@ public class HyperTrainGA {
             fileResults.write("## No. organisms: " + npop); fileResults.newLine();
             fileResults.write("## Seeds        : " + gd.seed1 + ", " + gd.seed2); fileResults.newLine();
             fileResults.write("## Evaluations  : " + evaluations); fileResults.newLine();
+            collectTimes();
+            fileResults.write("## Time (ms)    : evaluation " + ms(tEvaluation) + ", selection " + ms(tSelection)
+                    + ", crossover " + ms(tCrossover) + ", mutation " + ms(tMutation)); fileResults.newLine();
             fileResults.write("## Runtime      : " + (ntime / 3600) + "h " + (ntime % 3600 / 60) + "m " + (ntime % 60) + "s."); fileResults.newLine();
             fileResults.write("## Started at   : " + mytime1); fileResults.newLine();
             fileResults.write("## Ended at     : " + CFormat.asctime()); fileResults.newLine();
         } catch (IOException e) {
             Errors.error("Error opening results file");
+        } finally {
+            finish();
         }
     }
 
+    /** Called once the base organism is ready; the parallel version starts its threads here. */
+    void setup() {
+    }
+
+    /** Called before the times are written; the parallel version adds its threads' times here. */
+    void collectTimes() {
+    }
+
+    /** Called at the end of the run; the parallel version stops its threads here. */
+    void finish() {
+    }
+
+    static String ms(long nanos) {
+        return Long.toString(nanos / 1_000_000);
+    }
+
+    /**
+     * Makes {@code count} children: tournament selection, crossover (with probability
+     * {@link #CROSSOVER_RATE}) and mutation. Sequential, with the main random generator.
+     */
+    List<Genome> breed(List<Genome> pop, int count, int epoch) {
+        List<Genome> kids = new ArrayList<>(count);
+        for (int n = 0; n < count; n++) {
+            kids.add(makeChild(pop, epoch, rnd, scratch, null));
+        }
+        return kids;
+    }
+
+    /** One child. {@code times} (selection, crossover, mutation) is used by the parallel version; null adds to the fields. */
+    Genome makeChild(List<Genome> pop, int epoch, CRan32 r, Organism s, long[] times) {
+        long t0 = System.nanoTime();
+        Genome a = tournament(pop, r);
+        Genome child;
+        boolean cross = r.next(1, 1000) <= CROSSOVER_RATE * 1000;
+        Genome b = null;
+        if (cross) {
+            b = tournament(pop, r);
+            for (int t = 0; t < 5 && b.key().equals(a.key()); t++) b = tournament(pop, r);
+        }
+        long t1 = System.nanoTime();
+        if (cross) {
+            child = crossover(a, b, r);
+        } else {
+            child = a.copy();
+            child.key = null;
+        }
+        long t2 = System.nanoTime();
+        child = mutate(child, r, s);
+        child.born = epoch;
+        long t3 = System.nanoTime();
+        if (times == null) {
+            tSelection += t1 - t0;
+            tCrossover += t2 - t1;
+            tMutation += t3 - t2;
+        } else {
+            times[0] += t1 - t0;
+            times[1] += t2 - t1;
+            times[2] += t3 - t2;
+        }
+        return child;
+    }
+
+    /** Evaluates every organism whose fitness is unknown. Sequential. */
+    void evaluateAll(List<Genome> gs) {
+        long t0 = System.nanoTime();
+        for (Genome x : gs) evaluate(x);
+        tEvaluation += System.nanoTime() - t0;
+    }
+
     /** Best first; on equal fitness the newest organism first (neutral drift). */
-    private static void rank(List<Genome> pop) {
+    static void rank(List<Genome> pop) {
         pop.sort((x, y) -> {
             int c = Double.compare(y.fitness, x.fitness);
             return c != 0 ? c : Integer.compare(y.born, x.born);
         });
     }
 
-    private Genome tournament(List<Genome> pop) {
+    Genome tournament(List<Genome> pop, CRan32 r) {
         Genome win = null;
         for (int t = 0; t < TOURNAMENT; t++) {
-            Genome c = pop.get((int) rnd.next(0, pop.size() - 1));
+            Genome c = pop.get((int) r.next(0, pop.size() - 1));
             if (win == null || c.fitness > win.fitness || (c.fitness == win.fitness && c.born > win.born)) win = c;
         }
         return win;
     }
 
     /** Uniform crossover by cell: every cell comes whole from one of the two parents. */
-    private Genome crossover(Genome a, Genome b) {
+    Genome crossover(Genome a, Genome b, CRan32 r) {
         Genome child = a.copy();
         child.key = null;
         child.fitness = Double.NaN;
         for (int c = 1; c < cellStart.length - 1; c++) {
-            if (rnd.next(1, 2) == 2) {
+            if (r.next(1, 2) == 2) {
                 for (int k = cellStart[c]; k < cellStart[c + 1]; k++) {
                     child.shape[k] = b.shape[k];
                     child.act[k] = b.act[k];
@@ -320,20 +383,20 @@ public class HyperTrainGA {
     }
 
     /** The original operator: change_mol_structure_prob until at least one molecule is chosen. */
-    private Genome mutate(Genome g) {
-        toOrganism(g);
+    Genome mutate(Genome g, CRan32 r, Organism s) {
+        toOrganism(g, s);
         int n;
         do {
-            n = SimFunc04.changeMolStructureProb(scratch, gd, rnd);
+            n = SimFunc04.changeMolStructureProb(s, gd, r);
         } while (n == 0);
-        SimFunc04.updateCellsNum(Constants.INPUT, Constants.INPUT, scratch, gd);
-        SimFunc04.updateCellsNum(Constants.INPUT_OUTPUT, Constants.INPUT, scratch, gd);
-        Genome out = fromOrganism(scratch);
+        SimFunc04.updateCellsNum(Constants.INPUT, Constants.INPUT, s, gd);
+        SimFunc04.updateCellsNum(Constants.INPUT_OUTPUT, Constants.INPUT, s, gd);
+        Genome out = fromOrganism(s);
         out.born = g.born;
         return out;
     }
 
-    private void evaluate(Genome g) {
+    void evaluate(Genome g) {
         if (!Double.isNaN(g.fitness)) return;
         Double known = cache.get(g.key());
         if (known != null) {
@@ -349,7 +412,7 @@ public class HyperTrainGA {
         cache.put(g.key(), g.fitness);
     }
 
-    private Genome fromOrganism(Organism o) {
+    Genome fromOrganism(Organism o) {
         Genome g = new Genome(gd.totalNumberOfMolecules);
         int k = 0;
         for (int c = 1; c <= o.ncells; c++) {
@@ -363,17 +426,21 @@ public class HyperTrainGA {
         return g;
     }
 
-    private Organism toOrganism(Genome g) {
+    Organism toOrganism(Genome g) {
+        return toOrganism(g, scratch);
+    }
+
+    static Organism toOrganism(Genome g, Organism s) {
         int k = 0;
-        for (int c = 1; c <= scratch.ncells; c++) {
-            for (int j = 1; j <= scratch.ocells[c].cellNMolec; j++, k++) {
-                Molecule mol = scratch.ocells[c].mols[j];
+        for (int c = 1; c <= s.ncells; c++) {
+            for (int j = 1; j <= s.ocells[c].cellNMolec; j++, k++) {
+                Molecule mol = s.ocells[c].mols[j];
                 mol.molShape = g.shape[k];
                 mol.rActivation = g.act[k];
                 mol.rInhibition = g.inh[k];
             }
         }
-        return scratch;
+        return s;
     }
 
     private static void writeRow(BufferedWriter out, double[] r) throws IOException {
