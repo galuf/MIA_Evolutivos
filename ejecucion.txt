@@ -1,0 +1,14 @@
+Correr los java
+javac -d out $(find src/main -name '*.java')
+
+--- 
+Islas:
+java -cp ../java17/out hypernetwork.Main hypertrainpi param18-i1.txt Data.csv 10000 res-island 10 4 20 1
+
+java -cp ../java17/out hypernetwork.Main hypertraingai param6-1.txt data6parity 1600 res-gai 10 4 20 1
+
+java -cp ../java17/out hypernetwork.Main hypertest param18-i1.txt Test.csv 1
+
+---
+10 Islas
+java -cp ../java17/out hypernetwork.Main hypertrainpm param6-1.txt data6parity 1600 res-pm 10 10 20 1
