@@ -11,6 +11,7 @@ cada programa escribe exactamente los mismos archivos que el original.
 | `hypertrainp2` | `hypernetwork.HyperTrainP2` | Algoritmo genético: 20% pasa, 60% muta, 20% se cruza. |
 | `hypertrainp3` | `hypernetwork.HyperTrainP3` | Como el anterior, con selección por ruleta. |
 | `hypertrainp2_4` (Seminario 2) | `hypernetwork.HyperTrainGA` | Algoritmo genético con torneo, cruce por célula y caché (ver abajo). No reproduce al original número por número. |
+| `hypertrainpi` | `hypernetwork.HyperTrainPIslands` | Modelo de islas: varios hypertrainp en paralelo que migran en anillo (ver abajo). |
 | (paralelo)     | `hypernetwork.HyperTrainGAParallel` | El mismo algoritmo que `HyperTrainGA`, evaluando en varios hilos (ver abajo). |
 | `hypertest`    | `hypernetwork.HyperTest`    | Evalúa el organismo guardado en `<parámetros>-organism.txt`. |
 
@@ -125,6 +126,37 @@ Por partes, en la corrida secuencial de 6 bits con población 10: evaluación 39
 cruce 8 ms y selección 2 ms. Por eso lo que se paraleliza es la evaluación. En esa máquina, cuatro
 corridas secuenciales independientes al mismo tiempo rinden solo 2.6 veces más que una, y la
 evaluación en paralelo llega a entre 1.9 y 2.3 veces con 4 hilos, cerca de ese techo.
+
+## Modelo de islas con hypertrainp (`hypertrainpi`)
+
+`HyperTrainPIslands` corre varias copias de hypertrainp a la vez, una por isla, cada una en su hilo
+y con su propio generador aleatorio. Cada isla guarda su mejor organismo, hace `#población - 1`
+mutantes por época y se queda con el mejor, igual que hypertrainp.
+
+Cada `intervalo` épocas las islas migran en anillo: la isla k recibe una copia del mejor organismo de
+la isla k-1, lo cruza con el suyo célula por célula (cruce uniforme) y se queda con el mejor de los
+tres: el suyo, el que llegó o el hijo. Si hay empate se queda con el suyo.
+
+```
+java -cp out hypernetwork.Main hypertrainpi param6-1.txt data6parity 1600 res-pi 10 4 20 1
+#                                           parámetros  datos      épocas resultados población islas intervalo [1 = ver]
+```
+
+Con 1 isla da exactamente la misma corrida que `hypertrainp` con las mismas semillas. Con varias islas,
+la misma semilla da la misma corrida aunque cambie el número de núcleos. Con la opción 1 muestra en cada
+época el mejor de cada isla y el mejor de todas. El archivo de resultados guarda el mejor de todas por
+época y al final el número de islas, de migraciones, el mejor de cada isla y las evaluaciones.
+
+Comparación en una máquina de 4 núcleos, población 10, 4 islas e intervalo 20:
+
+| Caso | hypertrainp | 4 islas, mismas épocas | hypertrainp con 4 veces las épocas |
+|------|------------:|-----------------------:|-----------------------------------:|
+| Paridad 6 bits, 400 épocas, 6 semillas | 0 resueltas, mediana 0.75, 5 s | 1 resuelta, mediana 0.81, 6 s | 0 resueltas, mediana 0.875, 20 s |
+| Paridad 6 bits, 1600 épocas, 6 semillas | 0 resueltas, mediana 0.875, 20 s | 4 resueltas, entre 5 y 27 s | (no medido) |
+| SubDataSet1, 100 épocas, 3 semillas | 0.633 / 0.669 / 0.646, 21 s | 0.704 / 0.685 / 0.685, 24 s | 0.679 / 0.711 / 0.695, 79 s |
+
+Con el mismo tiempo, las islas aprenden más que hypertrainp; en SubDataSet1 llegan en unos 24 s a lo que
+hypertrainp logra en unos 80 s.
 
 ## Comprobar que da lo mismo que C++
 
