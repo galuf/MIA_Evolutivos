@@ -11,6 +11,7 @@ cada programa escribe exactamente los mismos archivos que el original.
 | `hypertrainp2` | `hypernetwork.HyperTrainP2` | Algoritmo genético: 20% pasa, 60% muta, 20% se cruza. |
 | `hypertrainp3` | `hypernetwork.HyperTrainP3` | Como el anterior, con selección por ruleta. |
 | `hypertrainp2_4` (Seminario 2) | `hypernetwork.HyperTrainGA` | Algoritmo genético con torneo, cruce por célula y caché (ver abajo). No reproduce al original número por número. |
+| `hypertrainpm` | `hypernetwork.HyperTrainPMemetic` | Memético: islas de hypertrainp y un paso genético entre ellas (ver abajo). |
 | `hypertrainpi` | `hypernetwork.HyperTrainPIslands` | Modelo de islas: varios hypertrainp en paralelo que migran en anillo (ver abajo). |
 | `hypertraingai` | `hypernetwork.HyperTrainGAIslands` | Modelo de islas: varios hypertrainga en paralelo que intercambian a sus mejores (ver abajo). |
 | (paralelo)     | `hypernetwork.HyperTrainGAParallel` | El mismo algoritmo que `HyperTrainGA`, evaluando en varios hilos (ver abajo). |
@@ -187,6 +188,37 @@ Comparación en una máquina de 4 núcleos, población 10, 4 islas e intervalo 2
 En estas pruebas las islas de hypertrainga no superan con claridad a un solo hypertrainga, y en 6 bits
 las islas de hypertrainp resolvieron más. Migrar cada 5 generaciones o mandar 2 individuos no resolvió
 ninguna de las corridas que faltaban. Son pocas semillas, así que las diferencias pueden ser ruido.
+
+## Islas de hypertrainp con paso genético (`hypertrainpm`)
+
+`HyperTrainPMemetic` es un algoritmo memético: mezcla la búsqueda local de hypertrainp con un paso de
+algoritmo genético.
+
+1. Cada una de las `#islas` islas corre hypertrainp sobre su propio organismo durante `intervalo` épocas,
+   todas a la vez, cada una en su hilo y con su propio generador aleatorio.
+2. El mejor organismo de cada isla forma una población de `#islas` individuos. Esa población pasa por una
+   generación de algoritmo genético, como en hypertrainga: el mejor pasa sin cambios (élite) y los demás
+   salen de selección por torneo, cruce por célula y mutación.
+3. Los hijos son los nuevos organismos de partida de las islas, y se vuelve al paso 1.
+
+El mejor organismo encontrado se guarda aparte, así que un paso genético que produce hijos peores no lo
+pierde. La corrida para cuando una isla llega al error mínimo o se acaban las épocas.
+
+```
+java -cp out hypernetwork.Main hypertrainpm param6-1.txt data6parity 1600 res-pm 10 10 20 1
+#                                           parámetros  datos      épocas resultados población islas intervalo [1 = ver]
+```
+
+Comparación con 10 islas, población 10 e intervalo 20, en una máquina de 4 núcleos:
+
+| Caso | `hypertrainpm` | `hypertrainpi` con 10 islas |
+|------|---------------:|----------------------------:|
+| Paridad 6 bits, 1600 épocas, 6 semillas | 3 resueltas, 25 a 66 s | 5 resueltas, 10 a 47 s |
+| SubDataSet1, 100 épocas, 3 semillas | 0.721 / 0.701 / 0.701, 51 a 56 s | 0.705 / 0.745 / 0.730, 53 a 55 s |
+
+En estas pruebas `hypertrainpi` aprendió mejor. El paso genético reemplaza los organismos de las islas por
+hijos que todavía no se adaptaron, y la búsqueda local tiene que empezar de nuevo desde ellos. Son pocas
+semillas, así que las diferencias pueden ser ruido.
 
 ## Comprobar que da lo mismo que C++
 

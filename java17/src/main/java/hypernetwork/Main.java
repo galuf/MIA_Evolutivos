@@ -21,6 +21,7 @@ public final class Main {
             case "hypertrain22" -> HyperTrain22.main(rest);
             case "hypertrainp" -> HyperTrainP.main(rest);
             case "hypertrainpi" -> HyperTrainPIslands.main(rest);
+            case "hypertrainpm" -> HyperTrainPMemetic.main(rest);
             case "hypertrainp2" -> HyperTrainP2.main(rest);
             case "hypertrainp3" -> HyperTrainP3.main(rest);
             case "hypertrainga" -> HyperTrainGA.main(rest);
@@ -40,6 +41,7 @@ public final class Main {
         System.err.println("  hypertrain22 parameter_file input_file #epochs result_file [1|2]");
         System.err.println("  hypertrainp  parameter_file input_file #epochs result_file #population [1|2]");
         System.err.println("  hypertrainpi parameter_file input_file #epochs result_file #population #islands #migration_interval [1]");
+        System.err.println("  hypertrainpm parameter_file input_file #epochs result_file #population #islands #interval [1]   (memetic)");
         System.err.println("  hypertrainp2 parameter_file input_file #epochs result_file #population [1|2]");
         System.err.println("  hypertrainp3 parameter_file input_file #epochs result_file #population [1|2]");
         System.err.println("  hypertrainga parameter_file input_file #epochs result_file #population [1]");
