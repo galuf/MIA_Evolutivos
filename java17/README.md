@@ -152,7 +152,7 @@ Comparación en una máquina de 4 núcleos, población 10, 4 islas e intervalo 2
 | Caso | hypertrainp | 4 islas, mismas épocas | hypertrainp con 4 veces las épocas |
 |------|------------:|-----------------------:|-----------------------------------:|
 | Paridad 6 bits, 400 épocas, 6 semillas | 0 resueltas, mediana 0.75, 5 s | 1 resuelta, mediana 0.81, 6 s | 0 resueltas, mediana 0.875, 20 s |
-| Paridad 6 bits, 1600 épocas, 6 semillas | 0 resueltas, mediana 0.875, 20 s | 4 resueltas, 24 s o menos | (no medido) |
+| Paridad 6 bits, 1600 épocas, 6 semillas | 0 resueltas, mediana 0.875, 20 s | 4 resueltas, entre 5 y 27 s | (no medido) |
 | SubDataSet1, 100 épocas, 3 semillas | 0.633 / 0.669 / 0.646, 21 s | 0.704 / 0.685 / 0.685, 24 s | 0.679 / 0.711 / 0.695, 79 s |
 
 Con el mismo tiempo, las islas aprenden más que hypertrainp; en SubDataSet1 llegan en unos 24 s a lo que
