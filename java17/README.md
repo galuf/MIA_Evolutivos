@@ -12,6 +12,7 @@ cada programa escribe exactamente los mismos archivos que el original.
 | `hypertrainp3` | `hypernetwork.HyperTrainP3` | Como el anterior, con selección por ruleta. |
 | `hypertrainp2_4` (Seminario 2) | `hypernetwork.HyperTrainGA` | Algoritmo genético con torneo, cruce por célula y caché (ver abajo). No reproduce al original número por número. |
 | `hypertrainpi` | `hypernetwork.HyperTrainPIslands` | Modelo de islas: varios hypertrainp en paralelo que migran en anillo (ver abajo). |
+| `hypertraingai` | `hypernetwork.HyperTrainGAIslands` | Modelo de islas: varios hypertrainga en paralelo que intercambian a sus mejores (ver abajo). |
 | (paralelo)     | `hypernetwork.HyperTrainGAParallel` | El mismo algoritmo que `HyperTrainGA`, evaluando en varios hilos (ver abajo). |
 | `hypertest`    | `hypernetwork.HyperTest`    | Evalúa el organismo guardado en `<parámetros>-organism.txt`. |
 
@@ -157,6 +158,35 @@ Comparación en una máquina de 4 núcleos, población 10, 4 islas e intervalo 2
 
 Con el mismo tiempo, las islas aprenden más que hypertrainp; en SubDataSet1 llegan en unos 24 s a lo que
 hypertrainp logra en unos 80 s.
+
+## Modelo de islas con hypertrainga (`hypertraingai`)
+
+`HyperTrainGAIslands` corre varias copias de hypertrainga a la vez. Cada isla guarda su propia población
+de `#población` individuos de una generación a la siguiente, con élite, selección por torneo, cruce por
+célula, mutación adaptativa, inmigrantes y caché, igual que hypertrainga. Cada isla corre en su hilo y
+tiene su propio generador aleatorio, con las mismas semillas derivadas que `hypertrainpi`.
+
+Cada `intervalo` generaciones, cada isla manda copias de sus mejores individuos a la siguiente del anillo,
+donde reemplazan a los peores. Desde ahí compiten en los torneos y se cruzan como cualquier otro. Por
+defecto migra 1 individuo; `-Dga.migrants=N` lo cambia.
+
+```
+java -cp out hypernetwork.Main hypertraingai param6-1.txt data6parity 1600 res-gai 10 4 20 1
+#                                            parámetros  datos      épocas resultados población islas intervalo [1 = ver]
+```
+
+Con 1 isla da exactamente la misma corrida que `hypertrainga` con las mismas semillas.
+
+Comparación en una máquina de 4 núcleos, población 10, 4 islas e intervalo 20:
+
+| Caso | hypertrainga | 4 islas de hypertrainga | 4 islas de hypertrainp |
+|------|-------------:|------------------------:|-----------------------:|
+| Paridad 6 bits, 1600 épocas, 6 semillas | 1 resuelta, 15 a 24 s | 2 resueltas, 10 a 32 s | 4 resueltas, 5 a 27 s |
+| SubDataSet1, 100 épocas, 3 semillas | 0.749 / 0.648 / 0.699, 20 s | 0.749 / 0.669 / 0.686, 25 s | 0.704 / 0.685 / 0.685, 24 s |
+
+En estas pruebas las islas de hypertrainga no superan con claridad a un solo hypertrainga, y en 6 bits
+las islas de hypertrainp resolvieron más. Migrar cada 5 generaciones o mandar 2 individuos no resolvió
+ninguna de las corridas que faltaban. Son pocas semillas, así que las diferencias pueden ser ruido.
 
 ## Comprobar que da lo mismo que C++
 
